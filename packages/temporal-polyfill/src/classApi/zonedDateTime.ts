@@ -10,8 +10,8 @@ import {
   getBrandingAndSlots,
   rejectInvalidBag,
 } from '../apiHelpers/slotClass'
+import { resolveCoreCalendar } from '../internal/calendarResolver'
 import { compareZonedDateTimes, zonedDateTimesEqual } from '../internal/compare'
-import { constructZonedEpochNanoSlots } from '../internal/construct'
 import {
   zonedDateTimeToInstant,
   zonedDateTimeToPlainDate,
@@ -20,10 +20,7 @@ import {
 } from '../internal/convert'
 import { refineZonedDateTimeObjectLike } from '../internal/createFromFields'
 import { diffZonedDateTimes, getCommonCalendar } from '../internal/diff'
-import {
-  InternalCalendar,
-  getInternalCalendar,
-} from '../internal/externalCalendar'
+import { InternalCalendar } from '../internal/externalCalendar'
 import { ZonedDateTimeLikeObject } from '../internal/fieldTypes'
 import { DateTimeFields } from '../internal/fieldTypes'
 import { LocalesArg } from '../internal/intlFormatUtils'
@@ -56,9 +53,10 @@ import { DayTimeUnitName, UnitName } from '../internal/units'
 import { NumberSign, isObjectLike, mapProps } from '../internal/utils'
 import {
   CalendarArg,
-  getCalendarIdFromBag,
+  getCalendarFromBag,
   refineCalendarArg,
 } from './calendarArg'
+import { constructZonedEpochNanoSlots } from './construct'
 import {
   Duration,
   DurationArg,
@@ -126,7 +124,7 @@ export const [ZonedDateTime, createZonedDateTime] = createSlotClass(
     ): ZonedDateTime {
       return createZonedDateTime({
         ...slots,
-        calendar: getInternalCalendar(refineCalendarArg(calendarArg)),
+        calendar: refineCalendarArg(calendarArg),
       })
     },
     withTimeZone(
@@ -288,8 +286,7 @@ export function toZonedDateTimeSlots(
       }
     }
 
-    const calendarId = getCalendarIdFromBag(arg as any)
-    const calendar = getInternalCalendar(calendarId)
+    const calendar = getCalendarFromBag(arg as any)
 
     return refineZonedDateTimeObjectLike(
       refineTimeZoneArg,
@@ -299,7 +296,7 @@ export function toZonedDateTimeSlots(
     )
   }
 
-  return parseZonedDateTime(arg, options)
+  return parseZonedDateTime(arg, resolveCoreCalendar, options)
 }
 
 function adaptDateMethods(methods: any) {

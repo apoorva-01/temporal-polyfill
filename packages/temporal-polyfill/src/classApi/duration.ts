@@ -6,8 +6,8 @@ import {
 } from '../apiHelpers/branding'
 import { durationFieldGetters } from '../apiHelpers/mixins'
 import { createSlotClass, getBrandingAndSlots } from '../apiHelpers/slotClass'
+import { resolveCoreCalendar } from '../internal/calendarResolver'
 import { compareDurations } from '../internal/compare'
-import { constructDurationSlots } from '../internal/construct'
 import {
   refineDurationObjectLike,
   refineMaybeZonedDateTimeObjectLike,
@@ -19,10 +19,7 @@ import {
   negateDuration,
   roundDuration,
 } from '../internal/durationMath'
-import {
-  InternalCalendar,
-  getInternalCalendar,
-} from '../internal/externalCalendar'
+import { InternalCalendar } from '../internal/externalCalendar'
 import {
   CalendarDateFields,
   CalendarDateTimeFields,
@@ -42,7 +39,8 @@ import { ZonedEpochNanoFields, createDateSlots } from '../internal/slots'
 import { totalDuration } from '../internal/total'
 import { UnitName } from '../internal/units'
 import { NumberSign, isObjectLike } from '../internal/utils'
-import { getCalendarIdFromBag } from './calendarArg'
+import { getCalendarFromBag } from './calendarArg'
+import { constructDurationSlots } from './construct'
 import { PlainDateArg } from './plainDate'
 import { PlainDateTimeArg } from './plainDateTime'
 import { refineTimeZoneArg } from './timeZoneArg'
@@ -196,8 +194,7 @@ function refinePublicRelativeTo(
         }
       }
 
-      const calendarId = getCalendarIdFromBag(relativeTo as any) // !!!
-      const calendar = getInternalCalendar(calendarId)
+      const calendar = getCalendarFromBag(relativeTo as any) // !!!
       const res = refineMaybeZonedDateTimeObjectLike(
         refineTimeZoneArg,
         calendar,
@@ -207,6 +204,6 @@ function refinePublicRelativeTo(
       return res
     }
 
-    return parseRelativeToSlots(relativeTo)
+    return parseRelativeToSlots(relativeTo, resolveCoreCalendar)
   }
 }

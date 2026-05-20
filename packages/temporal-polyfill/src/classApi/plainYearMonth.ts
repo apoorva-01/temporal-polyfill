@@ -5,15 +5,12 @@ import {
   getBrandingAndSlots,
   rejectInvalidBag,
 } from '../apiHelpers/slotClass'
+import { resolveCoreCalendar } from '../internal/calendarResolver'
 import { compareIsoDateFields, plainYearMonthsEqual } from '../internal/compare'
-import { constructYearMonthSlots } from '../internal/construct'
 import { convertPlainYearMonthToDate } from '../internal/convert'
 import { refinePlainYearMonthObjectLike } from '../internal/createFromFields'
 import { diffPlainYearMonth, getCommonCalendar } from '../internal/diff'
-import {
-  InternalCalendar,
-  getInternalCalendar,
-} from '../internal/externalCalendar'
+import { InternalCalendar } from '../internal/externalCalendar'
 import { CalendarDateFields, YearMonthLikeObject } from '../internal/fieldTypes'
 import { YearMonthFields } from '../internal/fieldTypes'
 import { LocalesArg } from '../internal/intlFormatUtils'
@@ -25,7 +22,8 @@ import { refineOverflowOptions } from '../internal/optionsFieldRefine'
 import { DiffOptions, OverflowOptions } from '../internal/optionsModel'
 import { YearMonthUnitName } from '../internal/units'
 import { NumberSign, isObjectLike } from '../internal/utils'
-import { getCalendarIdFromBag } from './calendarArg'
+import { getCalendarFromBag } from './calendarArg'
+import { constructYearMonthSlots } from './construct'
 import {
   Duration,
   DurationArg,
@@ -165,12 +163,11 @@ export function toPlainYearMonthSlots(
       }
     }
 
-    const calendarId = getCalendarIdFromBag(arg as any)
-    const calendar = getInternalCalendar(calendarId)
+    const calendar = getCalendarFromBag(arg as any)
     return refinePlainYearMonthObjectLike(calendar, arg as any, options)
   }
 
-  const res = parsePlainYearMonth(arg)
+  const res = parsePlainYearMonth(arg, resolveCoreCalendar)
   refineOverflowOptions(options) // parse unused options
   return res
 }

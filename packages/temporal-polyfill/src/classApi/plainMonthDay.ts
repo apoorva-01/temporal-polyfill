@@ -5,17 +5,13 @@ import {
   getBrandingAndSlots,
   rejectInvalidBag,
 } from '../apiHelpers/slotClass'
+import { resolveCoreCalendar } from '../internal/calendarResolver'
 import { plainMonthDaysEqual } from '../internal/compare'
-import { constructMonthDaySlots } from '../internal/construct'
 import { convertPlainMonthDayToDate } from '../internal/convert'
 import { refinePlainMonthDayObjectLike } from '../internal/createFromFields'
-import {
-  InternalCalendar,
-  getInternalCalendar,
-} from '../internal/externalCalendar'
+import { InternalCalendar, isoCalendar } from '../internal/externalCalendar'
 import { CalendarDateFields, MonthDayLikeObject } from '../internal/fieldTypes'
 import { MonthDayFields, YearFields } from '../internal/fieldTypes'
-import { isoCalendarId } from '../internal/intlCalendarConfig'
 import { LocalesArg } from '../internal/intlFormatUtils'
 import { formatPlainMonthDayIso } from '../internal/isoFormat'
 import { parsePlainMonthDay } from '../internal/isoParse'
@@ -23,7 +19,8 @@ import { mergePlainMonthDayFields } from '../internal/merge'
 import { refineOverflowOptions } from '../internal/optionsFieldRefine'
 import { OverflowOptions } from '../internal/optionsModel'
 import { isObjectLike } from '../internal/utils'
-import { extractCalendarIdFromBag } from './calendarArg'
+import { extractCalendarFromBag } from './calendarArg'
+import { constructMonthDaySlots } from './construct'
 import { prepPlainMonthDayFormat } from './intlFormatConfig'
 import { PlainDate, createPlainDate } from './plainDate'
 
@@ -101,19 +98,18 @@ export function toPlainMonthDaySlots(
       }
     }
 
-    const calendarIdMaybe = extractCalendarIdFromBag(arg as { calendar?: any })
-    const calendarId = calendarIdMaybe || isoCalendarId
-    const calendar = getInternalCalendar(calendarId)
+    const calendarMaybe = extractCalendarFromBag(arg as { calendar?: any })
+    const calendar = calendarMaybe === undefined ? isoCalendar : calendarMaybe
 
     return refinePlainMonthDayObjectLike(
       calendar,
-      !calendarIdMaybe,
+      calendarMaybe === undefined,
       arg as Partial<MonthDayFields>,
       options,
     )
   }
 
-  const res = parsePlainMonthDay(arg)
+  const res = parsePlainMonthDay(arg, resolveCoreCalendar)
   refineOverflowOptions(options) // parse unused options
   return res
 }

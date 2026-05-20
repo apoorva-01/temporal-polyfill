@@ -1,10 +1,9 @@
 import { getBrandingAndSlots } from '../apiHelpers/slotClass'
-import { resolveCalendarId } from '../internal/calendarId'
+import { resolveCoreCalendar } from '../internal/calendarResolver'
 import { requireString } from '../internal/cast'
 import * as errorMessages from '../internal/errorMessages'
 import type { InternalCalendar } from '../internal/externalCalendar'
-import { getInternalCalendarId } from '../internal/externalCalendar'
-import { isoCalendarId } from '../internal/intlCalendarConfig'
+import { isoCalendar } from '../internal/externalCalendar'
 import { parseCalendarId } from '../internal/isoParse'
 import { isObjectLike } from '../internal/utils'
 import { PlainDate } from './plainDate'
@@ -21,20 +20,15 @@ export type CalendarArg =
   | PlainMonthDay
   | PlainYearMonth
 
-/*
-Falls back to ISO
-*/
-export function getCalendarIdFromBag(bag: {
+export function getCalendarFromBag(bag: {
   calendar?: CalendarArg
-}): string {
-  return extractCalendarIdFromBag(bag) || isoCalendarId
+}): InternalCalendar {
+  const calendar = extractCalendarFromBag(bag)
+  return calendar === undefined ? isoCalendar : calendar
 }
 
-/*
-Can return undefined
-*/
-export function extractCalendarIdFromBag(bag: { calendar?: CalendarArg }):
-  | string
+export function extractCalendarFromBag(bag: { calendar?: CalendarArg }):
+  | InternalCalendar
   | undefined {
   const { calendar: calendarArg } = bag
   if (calendarArg !== undefined) {
@@ -43,25 +37,23 @@ export function extractCalendarIdFromBag(bag: { calendar?: CalendarArg }):
 }
 
 /*
-Returns a calendarId
+Returns a calendar
 */
-export function refineCalendarArg(arg: CalendarArg): string {
+export function refineCalendarArg(arg: CalendarArg): InternalCalendar {
   if (isObjectLike(arg)) {
     const slots = getBrandingAndSlots(arg)?.[1]
     if (!slots || !('calendar' in slots)) {
       // TODO: better message how non-Temporal objects aren't allowed
       throw new TypeError(errorMessages.invalidCalendar(arg as any))
     }
-    return getInternalCalendarId(
-      (slots as { calendar: InternalCalendar }).calendar,
-    ) // other object already refined it
+    return (slots as { calendar: InternalCalendar }).calendar
   }
   return refineCalendarString(arg)
 }
 
 /*
-Like refineCalendarId, but allows different string formats, like datetime string
+Like resolveCoreCalendar, but allows different string formats, like datetime string
 */
-function refineCalendarString(arg: string): string {
-  return resolveCalendarId(parseCalendarId(requireString(arg)))
+function refineCalendarString(arg: string): InternalCalendar {
+  return resolveCoreCalendar(parseCalendarId(requireString(arg)))
 }

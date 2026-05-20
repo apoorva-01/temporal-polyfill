@@ -9,8 +9,8 @@ import {
   getBrandingAndSlots,
   rejectInvalidBag,
 } from '../apiHelpers/slotClass'
+import { resolveCoreCalendar } from '../internal/calendarResolver'
 import { compareIsoDateFields, plainDatesEqual } from '../internal/compare'
-import { constructDateSlots } from '../internal/construct'
 import {
   convertToPlainMonthDay,
   convertToPlainYearMonth,
@@ -19,10 +19,7 @@ import {
 } from '../internal/convert'
 import { refinePlainDateObjectLike } from '../internal/createFromFields'
 import { diffPlainDates, getCommonCalendar } from '../internal/diff'
-import {
-  InternalCalendar,
-  getInternalCalendar,
-} from '../internal/externalCalendar'
+import { InternalCalendar } from '../internal/externalCalendar'
 import {
   CalendarDateFields,
   CalendarDateTimeFields,
@@ -42,9 +39,10 @@ import { DateUnitName } from '../internal/units'
 import { NumberSign, isObjectLike } from '../internal/utils'
 import {
   CalendarArg,
-  getCalendarIdFromBag,
+  getCalendarFromBag,
   refineCalendarArg,
 } from './calendarArg'
+import { constructDateSlots } from './construct'
 import {
   Duration,
   DurationArg,
@@ -91,10 +89,7 @@ export const [PlainDate, createPlainDate, getPlainDateSlots] = createSlotClass(
       calendarArg: CalendarArg,
     ): PlainDate {
       return createPlainDate(
-        createDateSlots(
-          slots,
-          getInternalCalendar(refineCalendarArg(calendarArg)),
-        ),
+        createDateSlots(slots, refineCalendarArg(calendarArg)),
       )
     },
     add(
@@ -244,12 +239,11 @@ export function toPlainDateSlots(
       }
     }
 
-    const calendarId = getCalendarIdFromBag(arg as DateLikeObject)
-    const calendar = getInternalCalendar(calendarId)
+    const calendar = getCalendarFromBag(arg as DateLikeObject)
     return refinePlainDateObjectLike(calendar, arg as DateLikeObject, options)
   }
 
-  const res = parsePlainDate(arg)
+  const res = parsePlainDate(arg, resolveCoreCalendar)
   refineOverflowOptions(options) // parse unused options
   return res
 }

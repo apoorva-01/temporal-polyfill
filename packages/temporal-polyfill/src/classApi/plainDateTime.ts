@@ -13,21 +13,18 @@ import {
   getBrandingAndSlots,
   rejectInvalidBag,
 } from '../apiHelpers/slotClass'
+import { resolveCoreCalendar } from '../internal/calendarResolver'
 import {
   compareIsoDateTimeFields,
   plainDateTimesEqual,
 } from '../internal/compare'
-import { constructDateTimeSlots } from '../internal/construct'
 import {
   plainDateTimeToZonedDateTime,
   zonedDateTimeToPlainDateTime,
 } from '../internal/convert'
 import { refinePlainDateTimeObjectLike } from '../internal/createFromFields'
 import { diffPlainDateTimes, getCommonCalendar } from '../internal/diff'
-import {
-  InternalCalendar,
-  getInternalCalendar,
-} from '../internal/externalCalendar'
+import { InternalCalendar } from '../internal/externalCalendar'
 import { timeFieldDefaults } from '../internal/fieldNames'
 import {
   CalendarDateFields,
@@ -62,9 +59,10 @@ import { DayTimeUnitName, UnitName } from '../internal/units'
 import { NumberSign, isObjectLike } from '../internal/utils'
 import {
   CalendarArg,
-  getCalendarIdFromBag,
+  getCalendarFromBag,
   refineCalendarArg,
 } from './calendarArg'
+import { constructDateTimeSlots } from './construct'
 import {
   Duration,
   DurationArg,
@@ -109,10 +107,7 @@ export const [PlainDateTime, createPlainDateTime] = createSlotClass(
       calendarArg: CalendarArg,
     ): PlainDateTime {
       return createPlainDateTime(
-        createDateTimeSlots(
-          slots,
-          getInternalCalendar(refineCalendarArg(calendarArg)),
-        ),
+        createDateTimeSlots(slots, refineCalendarArg(calendarArg)),
       )
     },
     withPlainTime(
@@ -265,8 +260,7 @@ export function toPlainDateTimeSlots(
       }
     }
 
-    const calendarId = getCalendarIdFromBag(arg as DateLikeObject)
-    const calendar = getInternalCalendar(calendarId)
+    const calendar = getCalendarFromBag(arg as DateLikeObject)
     return refinePlainDateTimeObjectLike(
       calendar,
       arg as DateLikeObject,
@@ -274,7 +268,7 @@ export function toPlainDateTimeSlots(
     )
   }
 
-  const res = parsePlainDateTime(arg)
+  const res = parsePlainDateTime(arg, resolveCoreCalendar)
   refineOverflowOptions(options) // parse unused options
   return res
 }
