@@ -408,6 +408,16 @@ export function roundExpand(num: number): number {
   return num < 0 ? Math.floor(num) : Math.ceil(num)
 }
 
+// Fabricate a fraction, avoiding lossiness near 0.5 that could push it to the
+// wrong side. Credit to temporal-polyfill-lite for this algorithm:
+// https://github.com/fabon-f/temporal-polyfill-lite/blob/6115bd9b4f8e123408bffdb568483da4a5f9ec88/src/internal/timeDuration.ts#L153
+export function compareToHalfFraction(
+  halfCompare: NumberSign,
+  sign: NumberSign = 1,
+): number {
+  return sign * (halfCompare * 0.2 + 0.5)
+}
+
 /*
 Similar to Math.round, but rounds negative half-numbers to floor (-1.5 => -2)
 */

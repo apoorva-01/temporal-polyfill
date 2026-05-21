@@ -60,7 +60,13 @@ import {
   nanoInMinute,
   unitNanoMap,
 } from './units'
-import { NumberSign, compareBigInts, divFloorBigInt, divTrunc } from './utils'
+import {
+  NumberSign,
+  compareBigInts,
+  compareToHalfFraction,
+  divFloorBigInt,
+  divTrunc,
+} from './utils'
 
 // High-Level
 // -----------------------------------------------------------------------------
@@ -497,10 +503,10 @@ function roundBigNanoToIncWithTail(
     // Precise way of determining before/on/after half
     const halfCompare = compareBigInts(absRemainder * 2n, bigNanoInc)
 
-    // Fabricate a fraction, avoiding lossiness near 0.5 that could push it to wrong side
-    // Credit to temporal-polyfill-lite for this algorithm
-    // https://github.com/fabon-f/temporal-polyfill-lite/blob/6115bd9b4f8e123408bffdb568483da4a5f9ec88/src/internal/timeDuration.ts#L153
-    fraction = Math.sign(Number(remainder)) * (halfCompare * 0.2 + 0.5)
+    fraction = compareToHalfFraction(
+      halfCompare,
+      Math.sign(Number(remainder)) as NumberSign,
+    )
   }
 
   const roundedTail = roundWithMode(
