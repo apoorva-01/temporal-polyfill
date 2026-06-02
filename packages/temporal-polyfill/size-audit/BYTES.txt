@@ -8,3 +8,5 @@ After func api size audit
   21083
 Before intlFormatPrepToy
   21030
+After intlFormatPrepToy promoted
+  20953
